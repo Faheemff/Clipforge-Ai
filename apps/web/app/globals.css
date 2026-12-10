@@ -3,18 +3,239 @@
 :root {
   color-scheme: dark;
   --background: #10110f;
-  --surface: #191a17;
+  --foreground: #f1f1ed;
+  --sidebar: #121310;
+  --surface: #151613;
+  --surface-raised: #191a17;
   --muted: #a4a59e;
+  --subtle: #777970;
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.14);
   --accent: #d7f36a;
+  --accent-foreground: #16180e;
 }
 
-* { box-sizing: border-box; }
+html[data-theme="light"] {
+  color-scheme: light;
+  --background: #f5f6f0;
+  --foreground: #1b1c18;
+  --sidebar: #fbfcf8;
+  --surface: #ffffff;
+  --surface-raised: #f0f1eb;
+  --muted: #62655b;
+  --subtle: #81847b;
+  --border: rgba(24, 28, 16, 0.1);
+  --border-strong: rgba(24, 28, 16, 0.17);
+  --accent: #bbd748;
+  --accent-foreground: #191d0c;
+}
+
+* {
+  box-sizing: border-box;
+}
 body {
   margin: 0;
   background: var(--background);
-  color: #f1f1ed;
+  color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
-button, input, select { font: inherit; }
-button { cursor: pointer; }
-::selection { background: #d7f36a55; }
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+::selection {
+  background: #d7f36a55;
+}
+
+.cf-root {
+  background: var(--background);
+  color: var(--foreground);
+}
+.cf-sidebar {
+  background: var(--sidebar);
+  border-color: var(--border);
+}
+.cf-topbar {
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+  border-color: var(--border);
+}
+.cf-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.cf-card-raised {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+}
+.cf-brand-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.cf-primary {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  transition:
+    filter 0.15s ease,
+    transform 0.15s ease;
+}
+.cf-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.cf-primary:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.55);
+  opacity: 0.58;
+  transform: none;
+}
+.cf-secondary {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  color: var(--foreground);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+.cf-secondary:hover {
+  background: color-mix(in srgb, var(--surface-raised) 70%, var(--accent) 8%);
+  border-color: var(--border-strong);
+}
+.cf-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.cf-nav-link:hover {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  color: var(--foreground);
+}
+.cf-nav-active {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+}
+.cf-nav-badge {
+  margin-left: auto;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  padding: 2px 6px;
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.cf-eyebrow {
+  color: var(--subtle);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+}
+.cf-muted {
+  color: var(--muted);
+}
+.cf-subtle {
+  color: var(--subtle);
+}
+.cf-user:hover {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.cf-avatar {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #7168a9;
+  color: white;
+  font-size: 11px;
+  font-weight: 650;
+}
+.cf-meter {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+.cf-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.cf-icon-button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--muted);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.cf-icon-button:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  color: var(--foreground);
+}
+.cf-mobile-nav {
+  background: var(--sidebar);
+  border-color: var(--border);
+}
+.cf-input {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--background);
+  padding: 11px 12px;
+  color: var(--foreground);
+  outline: none;
+}
+.cf-input:focus {
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--border-strong));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.cf-input::placeholder {
+  color: var(--subtle);
+}
+.cf-alert {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-raised);
+  padding: 12px 14px;
+}
+.cf-tag {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 9px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.cf-progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+.cf-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
