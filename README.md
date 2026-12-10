@@ -150,3 +150,5 @@ The image can also be run as a Cloud Run Job with a finite execution timeout and
 ## Copyright, consent, and YouTube terms
 
 ClipForge requires you to confirm **“I own this video or have permission to use it.”** before a job can be processed and records that consent. You are responsible for obtaining and retaining the rights to every source and output. Only use content you own or have explicit permission to process, and follow applicable copyright laws, YouTube's Terms of Service, and the rights of people shown or heard in the source. A consent checkbox is a workflow safeguard; it does not grant rights or make otherwise unauthorized downloading, transformation, or publication lawful.
+#   C l i p f o r g e - A i  
+ 
