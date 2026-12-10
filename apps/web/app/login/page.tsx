@@ -106,7 +106,11 @@ export default function LoginPage() {
                   {error}
                 </p>
               )}
-              <Button disabled={loading || setupRequired === null} className="w-full py-3 text-sm">
+              <Button
+                type="submit"
+                disabled={loading || setupRequired === null}
+                className="w-full py-3 text-sm"
+              >
                 {loading && <LoaderCircle className="animate-spin" size={15} />}
                 {setupRequired ? "Create local account" : "Sign in"}
               </Button>
