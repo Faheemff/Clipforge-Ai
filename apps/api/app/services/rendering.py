@@ -129,9 +129,7 @@ def _face_center(video_path: Path, start_seconds: float, end_seconds: float) -> 
     if width <= 0 or height <= 0:
         capture.release()
         return None
-    detector_path = (
-        Path(cv2.__file__).resolve().parent / "data" / "haarcascade_frontalface_default.xml"
-    )
+    detector_path = Path(cv2.__file__).resolve().parent / "data" / "haarcascade_frontalface_default.xml"
     detector = cv2.CascadeClassifier(str(detector_path))
     if detector.empty():
         capture.release()
