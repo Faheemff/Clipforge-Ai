@@ -59,6 +59,7 @@ class JobOptions(BaseModel):
     caption_position: CaptionPosition = "bottom"
     language_override: Annotated[str | None, Field(max_length=20)] = None
     auto_reframe: bool = True
+    background_blur: bool = False
     max_clips: Annotated[int, Field(ge=1, le=20)] = 8
     niche_hint: Annotated[str, Field(max_length=500)] = ""
 

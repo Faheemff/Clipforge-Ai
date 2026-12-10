@@ -1,7 +1,7 @@
 """Create the initial ClipForge schema."""
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision = "0001_initial"
 down_revision = None
@@ -22,7 +22,12 @@ def upgrade() -> None:
     op.create_table(
         "jobs",
         sa.Column("id", sa.String(length=36), primary_key=True),
-        sa.Column("owner_id", sa.String(length=36), sa.ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "owner_id",
+            sa.String(length=36),
+            sa.ForeignKey("users.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("source_url", sa.Text(), nullable=False),
         sa.Column("title", sa.String(length=500)),
         sa.Column("channel", sa.String(length=300)),
@@ -49,7 +54,12 @@ def upgrade() -> None:
     op.create_table(
         "job_events",
         sa.Column("id", sa.String(length=36), primary_key=True),
-        sa.Column("job_id", sa.String(length=36), sa.ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "job_id",
+            sa.String(length=36),
+            sa.ForeignKey("jobs.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("step", sa.String(length=80), nullable=False),
         sa.Column("status", sa.String(length=32), nullable=False),
         sa.Column("progress", sa.Integer(), nullable=False),
@@ -61,7 +71,12 @@ def upgrade() -> None:
     op.create_table(
         "clips",
         sa.Column("id", sa.String(length=36), primary_key=True),
-        sa.Column("job_id", sa.String(length=36), sa.ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "job_id",
+            sa.String(length=36),
+            sa.ForeignKey("jobs.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("rank", sa.Integer(), nullable=False),
         sa.Column("start_seconds", sa.Float(), nullable=False),
         sa.Column("end_seconds", sa.Float(), nullable=False),
@@ -81,7 +96,12 @@ def upgrade() -> None:
     op.create_table(
         "settings",
         sa.Column("id", sa.String(length=36), primary_key=True),
-        sa.Column("owner_id", sa.String(length=36), sa.ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "owner_id",
+            sa.String(length=36),
+            sa.ForeignKey("users.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("key", sa.String(length=100), nullable=False),
         sa.Column("value", sa.Text(), nullable=False),
         sa.Column("secret", sa.Boolean(), nullable=False),
@@ -92,7 +112,13 @@ def upgrade() -> None:
     op.create_table(
         "channel_profiles",
         sa.Column("id", sa.String(length=36), primary_key=True),
-        sa.Column("owner_id", sa.String(length=36), sa.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True),
+        sa.Column(
+            "owner_id",
+            sa.String(length=36),
+            sa.ForeignKey("users.id", ondelete="CASCADE"),
+            nullable=False,
+            unique=True,
+        ),
         sa.Column("niche", sa.String(length=300), nullable=False),
         sa.Column("goals", sa.JSON(), nullable=False),
         sa.Column("stats", sa.JSON(), nullable=False),
@@ -102,7 +128,12 @@ def upgrade() -> None:
     op.create_table(
         "agent_runs",
         sa.Column("id", sa.String(length=36), primary_key=True),
-        sa.Column("owner_id", sa.String(length=36), sa.ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "owner_id",
+            sa.String(length=36),
+            sa.ForeignKey("users.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("agent_type", sa.String(length=50), nullable=False),
         sa.Column("input_json", sa.JSON(), nullable=False),
         sa.Column("result_json", sa.JSON(), nullable=False),
@@ -116,7 +147,12 @@ def upgrade() -> None:
     op.create_table(
         "agent_steps",
         sa.Column("id", sa.String(length=36), primary_key=True),
-        sa.Column("run_id", sa.String(length=36), sa.ForeignKey("agent_runs.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "run_id",
+            sa.String(length=36),
+            sa.ForeignKey("agent_runs.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("order_index", sa.Integer(), nullable=False),
         sa.Column("tool_name", sa.String(length=100), nullable=False),
         sa.Column("input_json", sa.JSON(), nullable=False),
@@ -127,7 +163,12 @@ def upgrade() -> None:
     op.create_table(
         "analytics_imports",
         sa.Column("id", sa.String(length=36), primary_key=True),
-        sa.Column("owner_id", sa.String(length=36), sa.ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "owner_id",
+            sa.String(length=36),
+            sa.ForeignKey("users.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("filename", sa.String(length=255), nullable=False),
         sa.Column("rows_json", sa.JSON(), nullable=False),
         sa.Column("imported_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),

@@ -9,7 +9,6 @@ from urllib.parse import parse_qs, urlsplit, urlunsplit
 from yt_dlp import YoutubeDL
 from yt_dlp.utils import DownloadError
 
-
 YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "www.youtu.be"}
 VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
@@ -56,16 +55,38 @@ def canonical_youtube_url(raw_url: str) -> str:
 def _friendly_error(error: Exception) -> VideoSourceError:
     text = str(error).lower()
     if "age" in text and ("restricted" in text or "confirm" in text):
-        return VideoSourceError("age_restricted", "YouTube marks this video as age-restricted, so it cannot be processed here.")
+        return VideoSourceError(
+            "age_restricted",
+            "YouTube marks this video as age-restricted, so it cannot be processed here.",
+        )
     if "private video" in text or "video is private" in text:
-        return VideoSourceError("private_video", "This video is private. Make sure you have access and try a permitted public or unlisted link.")
+        return VideoSourceError(
+            "private_video",
+            "This video is private. Make sure you have access and try a permitted public or unlisted link.",
+        )
     if any(term in text for term in ("not available in your country", "geo restricted", "geographic restriction")):
         return VideoSourceError("geo_blocked", "This video is unavailable in the current region.")
-    if any(term in text for term in ("live event will begin", "live stream recording is not available", "is a live stream")):
-        return VideoSourceError("live_video", "Live streams are not supported. Try again after the stream has ended and is available as a video.")
+    if any(
+        term in text
+        for term in (
+            "live event will begin",
+            "live stream recording is not available",
+            "is a live stream",
+        )
+    ):
+        return VideoSourceError(
+            "live_video",
+            "Live streams are not supported. Try again after the stream has ended and is available as a video.",
+        )
     if any(term in text for term in ("429", "too many requests", "rate limit")):
-        return VideoSourceError("rate_limited", "YouTube is temporarily limiting requests. Wait a few minutes and try again.")
-    return VideoSourceError("source_unavailable", "We couldn't read this YouTube video. Check the link and try again later.")
+        return VideoSourceError(
+            "rate_limited",
+            "YouTube is temporarily limiting requests. Wait a few minutes and try again.",
+        )
+    return VideoSourceError(
+        "source_unavailable",
+        "We couldn't read this YouTube video. Check the link and try again later.",
+    )
 
 
 def inspect_video(raw_url: str) -> dict[str, Any]:

@@ -1,11 +1,11 @@
 """End-to-end tests for first-run setup and local sessions."""
 
-import asyncio
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator
 
 import pytest
-from fastapi.testclient import TestClient
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import StaticPool
 
 from app.api.deps import get_session
 from app.db.base import Base
@@ -13,9 +13,8 @@ from app.main import app
 
 
 @pytest.fixture
-def client(tmp_path) -> Iterator[TestClient]:
-    database = tmp_path / "auth-test.sqlite3"
-    engine = create_async_engine(f"sqlite+aiosqlite:///{database}")
+async def client() -> AsyncIterator[AsyncClient]:
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:", poolclass=StaticPool)
     factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
     async def prepare() -> None:
@@ -26,19 +25,19 @@ def client(tmp_path) -> Iterator[TestClient]:
         async with factory() as session:
             yield session
 
-    asyncio.run(prepare())
+    await prepare()
     app.dependency_overrides[get_session] = override_session
     try:
-        with TestClient(app) as test_client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as test_client:
             yield test_client
     finally:
         app.dependency_overrides.clear()
-        asyncio.run(engine.dispose())
+        await engine.dispose()
 
 
-def test_account_setup_login_and_logout(client: TestClient) -> None:
-    assert client.get("/api/v1/auth/status").json() == {"setup_required": True}
-    setup = client.post(
+async def test_account_setup_login_and_logout(client: AsyncClient) -> None:
+    assert (await client.get("/api/v1/auth/status")).json() == {"setup_required": True}
+    setup = await client.post(
         "/api/v1/auth/setup",
         json={"username": "studio_owner", "password": "A-secure-password-214!"},
     )
@@ -46,22 +45,30 @@ def test_account_setup_login_and_logout(client: TestClient) -> None:
     assert setup.json()["username"] == "studio_owner"
     assert setup.headers["set-cookie"].startswith("clipforge_session=")
     assert "httponly" in setup.headers["set-cookie"].lower()
-    assert client.get("/api/v1/auth/me").json()["id"] == setup.json()["id"]
-    assert client.post("/api/v1/auth/setup", json={"username": "other", "password": "Other-secure-password-22!"}).status_code == 409
+    assert (await client.get("/api/v1/auth/me")).json()["id"] == setup.json()["id"]
+    assert (
+        await client.post(
+            "/api/v1/auth/setup",
+            json={"username": "other", "password": "Other-secure-password-22!"},
+        )
+    ).status_code == 409
 
-    assert client.post("/api/v1/auth/logout").status_code == 204
-    assert client.get("/api/v1/auth/me").status_code == 401
-    login = client.post("/api/v1/auth/login", json={"username": "studio_owner", "password": "A-secure-password-214!"})
+    assert (await client.post("/api/v1/auth/logout")).status_code == 204
+    assert (await client.get("/api/v1/auth/me")).status_code == 401
+    login = await client.post(
+        "/api/v1/auth/login",
+        json={"username": "studio_owner", "password": "A-secure-password-214!"},
+    )
     assert login.status_code == 200
-    assert client.get("/api/v1/auth/me").status_code == 200
-    rejected_job = client.post(
+    assert (await client.get("/api/v1/auth/me")).status_code == 200
+    rejected_job = await client.post(
         "/api/v1/jobs",
         json={"source_url": "https://youtu.be/dQw4w9WgXcQ", "consent": False},
     )
     assert rejected_job.status_code == 400
 
 
-def test_password_length_is_validated(client: TestClient) -> None:
-    response = client.post("/api/v1/auth/setup", json={"username": "owner", "password": "short"})
+async def test_password_length_is_validated(client: AsyncClient) -> None:
+    response = await client.post("/api/v1/auth/setup", json={"username": "owner", "password": "short"})
 
     assert response.status_code == 422

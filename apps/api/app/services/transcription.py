@@ -24,9 +24,28 @@ def transcribe_video(video_path: Path, workspace: Path, language: str | None = N
     pattern = workspace / "audio-%03d.wav"
     _run(
         [
-            "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", str(video_path),
-            "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", "-f", "segment",
-            "-segment_time", str(CHUNK_SECONDS), "-reset_timestamps", "1", str(pattern),
+            "ffmpeg",
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            str(video_path),
+            "-vn",
+            "-ac",
+            "1",
+            "-ar",
+            "16000",
+            "-c:a",
+            "pcm_s16le",
+            "-f",
+            "segment",
+            "-segment_time",
+            str(CHUNK_SECONDS),
+            "-reset_timestamps",
+            "1",
+            str(pattern),
         ]
     )
     chunks = sorted(workspace.glob("audio-*.wav"))
