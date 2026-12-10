@@ -54,6 +54,11 @@ def test_account_setup_login_and_logout(client: TestClient) -> None:
     login = client.post("/api/v1/auth/login", json={"username": "studio_owner", "password": "A-secure-password-214!"})
     assert login.status_code == 200
     assert client.get("/api/v1/auth/me").status_code == 200
+    rejected_job = client.post(
+        "/api/v1/jobs",
+        json={"source_url": "https://youtu.be/dQw4w9WgXcQ", "consent": False},
+    )
+    assert rejected_job.status_code == 400
 
 
 def test_password_length_is_validated(client: TestClient) -> None:

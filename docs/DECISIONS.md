@@ -6,7 +6,7 @@ The app starts as a single-user local studio, with a one-time account setup and 
 
 ## 2026-12-10: source media lifetime
 
-The source and intermediate assets are created only in the worker's isolated temporary workspace, not in a permanent application directory on the host. Worker cleanup runs after success and failure. Output clips and low-resolution previews may persist according to configured retention.
+The source and intermediate assets are created only in the worker's isolated temporary workspace, not in a permanent application directory on the host. The original source may be held in the private S3-compatible bucket only while suggestions are awaiting render; it is removed after render, cancellation, deletion, or retention cleanup. Worker temp cleanup runs after success and failure. Output clips and low-resolution previews may persist according to configured retention.
 
 ## 2026-12-10: provider fallbacks
 

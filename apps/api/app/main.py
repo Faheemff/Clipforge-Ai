@@ -8,6 +8,8 @@ from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 
 from app.api.auth import router as auth_router
+from app.api.jobs import router as jobs_router
+from app.api.videos import router as videos_router
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -29,6 +31,8 @@ app.add_middleware(SlowAPIMiddleware)
 app.state.limiter = Limiter(key_func=get_remote_address, default_limits=["120/minute"])
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.include_router(auth_router, prefix="/api/v1")
+app.include_router(videos_router, prefix="/api/v1")
+app.include_router(jobs_router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["system"])
