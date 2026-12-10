@@ -4,9 +4,10 @@ import asyncio
 import json
 import logging
 import tempfile
+import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
@@ -29,7 +30,19 @@ from app.worker.celery_app import celery
 logger = logging.getLogger("clipforge.worker")
 
 
-def _download_video(url: str, workspace: Path, quality: int, hdr: bool = False) -> Path:
+class DownloadCancelled(Exception):
+    """Raised when the owner cancels a source download in progress."""
+
+
+def _download_video(
+    url: str,
+    workspace: Path,
+    quality: int,
+    hdr: bool = False,
+    *,
+    progress_hook: Callable[[dict[str, Any]], None] | None = None,
+    cancel_event: threading.Event | None = None,
+) -> Path:
     """Download a source stream to the isolated per-job worker workspace."""
 
     from yt_dlp import YoutubeDL
@@ -37,6 +50,7 @@ def _download_video(url: str, workspace: Path, quality: int, hdr: bool = False) 
     options: dict[str, Any] = {
         "quiet": True,
         "no_warnings": True,
+        "noprogress": True,
         "noplaylist": True,
         "outtmpl": str(workspace / "source.%(ext)s"),
         "format": (
@@ -51,11 +65,16 @@ def _download_video(url: str, workspace: Path, quality: int, hdr: bool = False) 
         "fragment_retries": 5,
         "continuedl": False,
         "nopart": True,
+        "concurrent_fragment_downloads": 4,
     }
+    if progress_hook is not None:
+        options["progress_hooks"] = [progress_hook]
     try:
         with YoutubeDL(options) as downloader:
             downloader.download([canonical_youtube_url(url)])
     except Exception as exc:
+        if cancel_event is not None and cancel_event.is_set():
+            raise DownloadCancelled from exc
         raise VideoSourceError("download_failed", "The video could not be downloaded from this source.") from exc
     sources = [path for path in workspace.glob("source.*") if path.is_file()]
     if not sources:
@@ -77,7 +96,7 @@ async def _record(
         if job is None or job.status == "cancelled":
             return
         job.status = status
-        job.progress = max(job.progress, progress) if status == "rendering" else progress
+        job.progress = max(job.progress, progress) if status in {"rendering", "failed"} else progress
         session.add(
             JobEvent(
                 id=str(uuid4()),
@@ -174,13 +193,65 @@ async def _run_video_job(job_id: str) -> None:
                 message="Downloading video to temporary worker storage.",
             )
             target_quality = int(options.get("output_quality") or 1080)
-            source_path = await asyncio.to_thread(
-                _download_video,
-                source_url,
-                workspace,
-                target_quality,
-                bool(options.get("hdr", False)),
-            )
+            cancel_event = threading.Event()
+            event_loop = asyncio.get_running_loop()
+            last_progress = 18
+
+            async def watch_cancellation() -> None:
+                while not cancel_event.is_set():
+                    if await _is_cancelled(job_id):
+                        cancel_event.set()
+                        return
+                    await asyncio.sleep(2)
+
+            def report_download(update: dict[str, Any]) -> None:
+                nonlocal last_progress
+                if cancel_event.is_set():
+                    raise DownloadCancelled
+                if update.get("status") != "downloading":
+                    return
+                downloaded = update.get("downloaded_bytes")
+                total = update.get("total_bytes") or update.get("total_bytes_estimate")
+                if not isinstance(downloaded, (int, float)) or not isinstance(total, (int, float)) or total <= 0:
+                    return
+                percent = max(0, min(100, int(downloaded * 100 / total)))
+                progress = 18 + min(10, percent // 10)
+                if progress <= last_progress:
+                    return
+                last_progress = progress
+                future = asyncio.run_coroutine_threadsafe(
+                    _record(
+                        job_id,
+                        status="downloading",
+                        progress=progress,
+                        step="download",
+                        message=f"Downloading source video ({percent}%).",
+                        details={"percent": percent},
+                    ),
+                    event_loop,
+                )
+                try:
+                    future.result(timeout=10)
+                except Exception:
+                    logger.warning("could not record download progress for job %s", job_id)
+
+            cancellation_watcher = asyncio.create_task(watch_cancellation())
+            try:
+                source_path = await asyncio.to_thread(
+                    _download_video,
+                    source_url,
+                    workspace,
+                    target_quality,
+                    bool(options.get("hdr", False)),
+                    progress_hook=report_download,
+                    cancel_event=cancel_event,
+                )
+            finally:
+                cancellation_watcher.cancel()
+                try:
+                    await cancellation_watcher
+                except asyncio.CancelledError:
+                    pass
             if await _is_cancelled(job_id):
                 return
             await _record(
@@ -231,6 +302,9 @@ async def _run_video_job(job_id: str) -> None:
                 )
                 await session.commit()
             await asyncio.to_thread(analyze_video_job.delay, job_id)
+    except DownloadCancelled:
+        logger.info("video job %s download stopped after cancellation", job_id)
+        return
     except VideoSourceError as exc:
         logger.warning("video job %s failed at source step %s", job_id, exc.code)
         if exc.code == "rate_limited":
@@ -254,6 +328,8 @@ async def _run_video_job(job_id: str) -> None:
         message = (
             str(exc)
             if isinstance(exc, RuntimeError)
+            else "Transcription failed because the local audio decoder is incompatible. Rebuild the worker and retry."
+            if isinstance(exc, TypeError) and "metadata_errors" in str(exc)
             else "Media processing failed. Check the system requirements and retry."
         )
         await _record(job_id, status="failed", progress=0, step="processing_error", message=message)
