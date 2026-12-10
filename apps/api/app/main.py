@@ -2,7 +2,12 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
+from slowapi.util import get_remote_address
 
+from app.api.auth import router as auth_router
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -20,6 +25,10 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
+app.add_middleware(SlowAPIMiddleware)
+app.state.limiter = Limiter(key_func=get_remote_address, default_limits=["120/minute"])
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.include_router(auth_router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["system"])

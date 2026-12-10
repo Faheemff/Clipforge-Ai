@@ -13,6 +13,8 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     app_secret_key: SecretStr = SecretStr("unsafe-development-key-change-me")
+    auth_cookie_name: str = "clipforge_session"
+    auth_token_hours: int = Field(default=12, ge=1, le=168)
     database_url: str = "sqlite+aiosqlite:///./clipforge.db"
     redis_url: str = "redis://localhost:6379/0"
     web_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
