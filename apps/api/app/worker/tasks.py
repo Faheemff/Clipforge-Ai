@@ -5,9 +5,10 @@ import json
 import logging
 import tempfile
 import threading
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
