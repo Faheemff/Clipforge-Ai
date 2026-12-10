@@ -2,7 +2,7 @@
 
 ## Product boundary
 
-ClipForge AI is a local-first, single-user web application. The browser calls a FastAPI service; Redis/Celery runs media work in a separate worker; PostgreSQL stores jobs, clip selections, settings, and agent history; MinIO stores generated deliverables. A Docker Compose stack is the supported full deployment. A small development path (`make dev`) is provided where tools are available. Source media and intermediates stay in the worker's temporary volume and are removed after delivery or failure cleanup. Only rendered outputs and proxy previews may persist in object storage according to retention settings.
+ClipForge AI is a local-first, single-user web application. The browser calls a FastAPI service; Redis/Celery runs media work in a separate worker; PostgreSQL stores jobs, clip selections, settings, and agent history; RustFS stores generated deliverables. A Docker Compose stack is the supported full deployment. A small development path (`make dev`) is provided where tools are available. Source media and intermediates stay in the worker's temporary volume and are removed after delivery or failure cleanup. Only rendered outputs and proxy previews may persist in object storage according to retention settings.
 
 The consent record is persisted with every clip job. The interface and documentation explain copyright and YouTube Terms of Service. The app will not bypass age, private, geographic, or access controls; it reports those as actionable errors.
 
@@ -84,7 +84,7 @@ Every phase ends with the available checks being run before the next phase. If a
 
 ## Acceptance criteria
 
-- `docker compose up` starts web, API, worker, PostgreSQL, Redis, and MinIO with health checks.
+- `docker compose up` starts web, API, worker, PostgreSQL, Redis, and RustFS with health checks.
 - The user can set up/login, inspect YouTube metadata, create a consented job, review/select/edit candidates, render selected shorts, and download files/ZIP.
 - The user can run each configured agent, inspect saved steps/results, and import analytics CSV.
 - No unfinished TODOs/stubs are shipped in the implemented scope. Integrations requiring user credentials clearly explain their setup and have an operational local fallback.

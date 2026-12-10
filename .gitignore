@@ -1,4 +1,5 @@
 .env
+.envexample
 .venv/
 .deps/
 .tmp/
@@ -11,11 +12,14 @@ coverage/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.vitest/
 .mypy_cache/
 .ruff_cache/
 *.log
 tmp/
 data/
 *.sqlite3
+apps/api/clipforge_api.egg-info/
+apps/web/tsconfig.tsbuildinfo
 playwright-report/
 test-results/

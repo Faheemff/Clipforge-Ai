@@ -1,0 +1,39 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: Ruff format
+        entry: ruff format --check
+        language: system
+        types: [python]
+        files: ^apps/api/.*\.py$
+      - id: ruff-check
+        name: Ruff lint
+        entry: ruff check
+        language: system
+        types: [python]
+        files: ^apps/api/.*\.py$
+      - id: mypy
+        name: Mypy strict
+        entry: mypy --config-file apps/api/pyproject.toml apps/api/app
+        language: system
+        pass_filenames: false
+        files: ^apps/api/.*\.py$
+      - id: web-format
+        name: Prettier
+        entry: npm --prefix apps/web run format:check
+        language: system
+        pass_filenames: false
+        files: ^apps/web/.*
+      - id: web-lint
+        name: ESLint
+        entry: npm --prefix apps/web run lint
+        language: system
+        pass_filenames: false
+        files: ^apps/web/.*
+      - id: web-typecheck
+        name: TypeScript
+        entry: npm --prefix apps/web run typecheck
+        language: system
+        pass_filenames: false
+        files: ^apps/web/.*
